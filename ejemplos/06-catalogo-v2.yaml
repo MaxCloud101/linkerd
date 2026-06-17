@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: catalogo-v2
+  namespace: tienda
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: catalogo
+      version: v2
+  template:
+    metadata:
+      labels:
+        app: catalogo
+        version: v2
+    spec:
+      containers:
+        - name: catalogo
+          image: hashicorp/http-echo:1.0
+          args:
+            - "-text=Catalogo V2 - NUEVA VERSION"
+            - "-listen=:8080"
+          ports:
+            - containerPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: catalogo-v2
+  namespace: tienda
+spec:
+  selector:
+    app: catalogo
+    version: v2
+  ports:
+    - port: 8080
+      targetPort: 8080

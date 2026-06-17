@@ -1,0 +1,29 @@
+apiVersion: linkerd.io/v1alpha2
+kind: ServiceProfile
+metadata:
+  name: stock.tienda.svc.cluster.local
+  namespace: tienda
+spec:
+  routes:
+    - name: GET /
+      condition:
+        method: GET
+        pathRegex: /
+      responseClasses:
+        - condition:
+            status:
+              min: 200
+              max: 299
+          isSuccess: true
+        - condition:
+            status:
+              min: 500
+              max: 599
+          isFailure: true
+          isRetryable: true
+      timeout: 3s
+    - name: GET /health
+      condition:
+        method: GET
+        pathRegex: /health
+      timeout: 1s

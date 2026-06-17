@@ -1,0 +1,27 @@
+apiVersion: policy.linkerd.io/v1beta3
+kind: HTTPRoute
+metadata:
+  name: catalogo-route
+  namespace: tienda
+spec:
+  parentRefs:
+    - name: catalogo
+      kind: Service
+      group: core
+      port: 8080
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: catalogo
+          port: 8080
+      timeouts:
+        request: 5s
+      retry:
+        attempts: 3
+        conditions:
+          - "5xx"
+          - "reset"
+          - "connect-failure"

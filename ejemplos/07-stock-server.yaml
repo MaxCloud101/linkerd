@@ -1,0 +1,25 @@
+apiVersion: policy.linkerd.io/v1beta3
+kind: Server
+metadata:
+  name: stock-server
+  namespace: tienda
+spec:
+  podSelector:
+    matchLabels:
+      app: stock
+  port: 8080
+  proxyProtocol: HTTP/1
+---
+apiVersion: policy.linkerd.io/v1beta3
+kind: ServerAuthorization
+metadata:
+  name: stock-from-catalogo-sa
+  namespace: tienda
+spec:
+  server:
+    name: stock-server
+  client:
+    meshTLS:
+      serviceAccounts:
+        - name: catalogo-sa
+          namespace: tienda
